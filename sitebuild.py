@@ -12,6 +12,9 @@ message, reminder and target.
 site-public/ is a complete little GitHub Pages repo:
     index.html · styles.css · app.js · ambient.js · status.json
     .nojekyll · README.md · .github/workflows/pages.yml
+
+Published by .github/workflows/pages.yml on every push that touches this file,
+site/ or sitestatus.py (GitHub Pages → Source must be "GitHub Actions").
 """
 from __future__ import annotations
 
