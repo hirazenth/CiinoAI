@@ -107,6 +107,15 @@ def _live_payload(offline: bool) -> dict:
     return payload if isinstance(payload, dict) else {}
 
 
+def _existing_snapshot(path: Path) -> dict:
+    """A previously built snapshot, if it is one (it must mark itself public)."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return payload if isinstance(payload, dict) and payload.get("public") is True else {}
+
+
 def build(out_dir: Path = PUBLIC_DIR, *, offline: bool = False) -> dict:
     """Copy the page into out_dir and write the sanitised status.json."""
     out_dir = Path(out_dir)
@@ -118,8 +127,13 @@ def build(out_dir: Path = PUBLIC_DIR, *, offline: bool = False) -> dict:
             raise SystemExit(f"missing site asset: {source}")
         shutil.copyfile(source, out_dir / name)
 
-    live = _live_payload(offline) or sitestatus.build(None, online=False)
-    snapshot = sitestatus.public_snapshot(live)
+    live = _live_payload(offline)
+    # CI builds with --offline and has no bot to read. Keeping the snapshot that
+    # was committed next to the page beats blanking it — otherwise the published
+    # site shows "waiting for a heartbeat" with every count at zero.
+    snapshot = _existing_snapshot(out_dir / "status.json") if offline and not live else {}
+    if not snapshot:
+        snapshot = sitestatus.public_snapshot(live or sitestatus.build(None, online=False))
     (out_dir / "status.json").write_text(
         json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

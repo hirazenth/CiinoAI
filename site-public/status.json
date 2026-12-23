@@ -1,7 +1,7 @@
 {
   "public": true,
   "online": true,
-  "updated_at": 1798028947.151,
+  "updated_at": 1798042412.927,
   "started_at": 0,
   "uptime_seconds": 0,
   "bot": {
@@ -17,10 +17,10 @@
     "vision_model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
   },
   "presence": {
-    "type": "listening",
+    "type": "streaming",
     "text": "my master",
-    "url": "",
-    "label": "listening to my master"
+    "url": "https://hirazenth.github.io/CiinoAI",
+    "label": "streaming my master"
   },
   "voice": {
     "connected": false,
@@ -28,9 +28,9 @@
     "mode": "both"
   },
   "stats": {
-    "channels": 8,
+    "channels": 9,
     "person_notes": 3,
-    "facts": 2,
+    "facts": 5,
     "profiles": 3,
     "reminders": 1,
     "people": 3,
@@ -38,15 +38,15 @@
   },
   "personalities": [
     {
-      "name": "The CBI Consultant",
+      "name": "yandere",
       "extreme": false,
-      "character": "",
+      "character": "yuri",
       "personal": true
     },
     {
-      "name": "tsundere",
-      "extreme": true,
-      "character": "natsuki",
+      "name": "Chemistry teacher named Michael",
+      "extreme": false,
+      "character": "",
       "personal": true
     },
     {
@@ -54,23 +54,11 @@
       "extreme": false,
       "character": "natsuki",
       "personal": false
-    },
-    {
-      "name": "extreme_yandere",
-      "extreme": false,
-      "character": "",
-      "personal": true
-    },
-    {
-      "name": "dry_tsundere",
-      "extreme": false,
-      "character": "",
-      "personal": true
     }
   ],
   "chess": [
     {
-      "moves": 2,
+      "moves": 4,
       "elo": 3000
     }
   ],
