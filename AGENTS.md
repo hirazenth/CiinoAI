@@ -318,8 +318,17 @@ The target channel is the speaker's own VC, else the busiest connectable one.
   (`sitestatus.pages_url()` → `https://<user>.github.io/<repo>`).
   `clean_url()` accepts a bare host, refuses localhost/LAN/non-http(s).
 - GitHub `.github/workflows/pages.yml` runs `sitebuild.py --offline` and publishes only
-  `site-public/` (Settings → Pages → Source: GitHub Actions). `site-public/` is also a
-  self-contained repo (own workflow, README, `.nojekyll`) for a standalone public repo.
+  `site-public/` (Settings → Pages → Source: GitHub Actions — must be set once by hand;
+  the `configure-pages` step cannot enable it, Actions token gets 403).
+  **Live: https://hirazenth.github.io/CiinoAI** (repo `hirazenth/CiinoAI`, `SITE_URL` in
+  `token.txt` points there; the workflow only fires on pushes touching `site/**`,
+  `sitebuild.py`, `sitestatus.py` or the workflow itself).
+  `--offline` now **keeps the committed `site-public/status.json`** when the out dir already
+  has a public snapshot (CI has no bot to read, and blanking it left the page showing
+  "waiting for a heartbeat" with all counts 0). To refresh what the public page shows:
+  `python3 sitebuild.py` locally (reads the live `site/status.json`) and commit
+  `site-public/status.json`. `site-public/` is also a self-contained repo (own workflow,
+  README, `.nojekyll`) for a standalone public repo.
   On Pages `status.json` is a snapshot of the last push; `app.js` judges "online" from the
   payload's own `updated_at`, so a stale snapshot never pretends to be live.
 - Tests: `tmp/test_site.py` (private payload, presence, URL, write) and
