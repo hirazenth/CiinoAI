@@ -1,0 +1,35 @@
+# Discord selfbot library (user-token client, not a bot token)
+# 2.1.x imports curl_cffi at startup — both are required.
+discord.py-self>=2.1.0
+curl_cffi>=0.7.0
+
+# HTTP client used to talk to the TokenRouter API
+aiohttp>=3.9.0
+
+# Real chess board state: legal moves, mate search (games.py)
+chess>=2.0.0
+
+# ── live voice channels (voicechat.py) ───────────────────────────────────
+# PyNaCl is required for the voice transport encryption.
+pynacl>=1.5.0
+#
+# IMPORTANT: discord-ext-voice-recv declares a dependency on discord.py, which
+# installs the SAME `discord` package and would replace discord.py-self (the
+# selfbot stops working: no self_bot, no user-token login). Install it WITHOUT
+# its dependencies, AFTER discord.py-self:
+#
+#   pip install --break-system-packages "discord.py-self>=2.1.0" curl_cffi pynacl
+#   pip install --break-system-packages --no-deps discord-ext-voice-recv davey
+#
+# davey is needed because Discord negotiates DAVE (E2EE) in most voice
+# channels; voicechat.py decrypts those frames before Opus decoding.
+# If `pip install -r requirements.txt` is ever re-run after this, re-run the
+# two lines above to put discord.py-self back.
+
+# ── spoken replies, TTS (tts.py) ─────────────────────────────────────────
+# Neural voice (default, needs network):   pip install edge-tts
+edge-tts>=7.0.0
+# Offline fallback: espeak-ng binary (22050 Hz WAV → ffmpeg → VC):
+#   apk add espeak-ng          (Debian/Ubuntu: apt install espeak-ng)
+# piper is optional (`VC_TTS_ENGINE=piper` + a piper binary in PATH); its pip
+# package does not build on Alpine/musl.

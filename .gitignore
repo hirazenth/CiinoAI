@@ -1,0 +1,41 @@
+# secrets — never commit
+token.txt
+.env
+
+# runtime state — names, chats, tiers, reminders
+memory.json*
+allowlist.json
+people.json*
+facts.json*
+personalities.json
+profiles.json*
+reminders.json
+games.json
+directions.json
+emotions.json
+tts_settings.json
+vm_settings.json
+bot.log*
+bot.new.log
+
+# the live site payload is private (it replays DMs) — only site-public/ is published
+site/status.json
+site-public/status.json.private
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# local tools & dumps
+tmp/
+models/
+bin/
+*.bak
+
+# editor / os
+.DS_Store
+.idea/
+.vscode/

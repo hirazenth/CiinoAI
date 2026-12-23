@@ -1,0 +1,86 @@
+{
+  "public": true,
+  "online": true,
+  "updated_at": 1798028947.151,
+  "started_at": 0,
+  "uptime_seconds": 0,
+  "bot": {
+    "name": "ciino",
+    "aliases": [
+      "ace",
+      "ciino"
+    ],
+    "gender": "female",
+    "pronouns": "she/her",
+    "voice": "en-US-AvaMultilingualNeural",
+    "model": "deepseek/deepseek-v4.1-flash-1214-free",
+    "vision_model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "presence": {
+    "type": "listening",
+    "text": "my master",
+    "url": "",
+    "label": "listening to my master"
+  },
+  "voice": {
+    "connected": false,
+    "channel": "",
+    "mode": "both"
+  },
+  "stats": {
+    "channels": 8,
+    "person_notes": 3,
+    "facts": 2,
+    "profiles": 3,
+    "reminders": 1,
+    "people": 3,
+    "chess": 1
+  },
+  "personalities": [
+    {
+      "name": "The CBI Consultant",
+      "extreme": false,
+      "character": "",
+      "personal": true
+    },
+    {
+      "name": "tsundere",
+      "extreme": true,
+      "character": "natsuki",
+      "personal": true
+    },
+    {
+      "name": "tsundere",
+      "extreme": false,
+      "character": "natsuki",
+      "personal": false
+    },
+    {
+      "name": "extreme_yandere",
+      "extreme": false,
+      "character": "",
+      "personal": true
+    },
+    {
+      "name": "dry_tsundere",
+      "extreme": false,
+      "character": "",
+      "personal": true
+    }
+  ],
+  "chess": [
+    {
+      "moves": 2,
+      "elo": 3000
+    }
+  ],
+  "reminders": [],
+  "people": [],
+  "tiers": {
+    "master": 0,
+    "mommy": 1,
+    "admin": 1,
+    "guest": 4
+  },
+  "events": []
+}

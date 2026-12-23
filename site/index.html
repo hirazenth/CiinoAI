@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#08070d" />
+<meta name="description" content="Ciino — a private AI companion that lives in your Discord: it talks, remembers, acts, plays chess and speaks with a voice of its own." />
+<title>ciino — a private AI in your Discord</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8fb3'/%3E%3Cstop offset='1' stop-color='%23b9a2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='%230b0910'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Georgia,serif' font-style='italic' text-anchor='middle' fill='url(%23g)'%3Ec%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob blob--rose"></span>
+  <span class="blob blob--lilac"></span>
+  <span class="blob blob--mint"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="ciino">
+    <span class="brand-mark" aria-hidden="true">c</span>
+    <span class="brand-name">ciino</span>
+  </a>
+  <nav class="nav" aria-label="sections">
+    <a href="#now">now</a>
+    <a href="#voices">voices</a>
+    <a href="#features">features</a>
+    <a href="#commands">commands</a>
+  </nav>
+  <button class="music" id="musicToggle" type="button" aria-pressed="false" title="calming ambient music">
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="music-label">ambient</span>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- ── hero ─────────────────────────────────────────────────── -->
+  <section class="hero" id="top">
+    <div class="orb" aria-hidden="true">
+      <span class="orb-ring"></span>
+      <span class="orb-core">c</span>
+    </div>
+    <p class="eyebrow">private discord companion</p>
+    <h1 class="title">a friend who happens<br />to live in your <em>Discord</em></h1>
+    <p class="lede">
+      No prefix, no slash commands. She answers when you talk to her, remembers what
+      matters, acts inside your servers, plays chess, and speaks with a voice of her own.
+    </p>
+    <div class="hero-pills">
+      <span class="pill pill--live" id="statusPill">
+        <i class="live-dot" aria-hidden="true"></i><span id="statusText">connecting…</span>
+      </span>
+      <span class="pill pill--status" id="presencePill">listening to my master</span>
+      <span class="pill pill--ghost" id="voicePill">voice: —</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="#now">what is she doing now</a>
+      <a class="btn" href="#features">everything she can do</a>
+    </div>
+  </section>
+
+  <!-- ── live ─────────────────────────────────────────────────── -->
+  <section class="section" id="now">
+    <header class="section-head">
+      <h2><span class="num">01</span> right now</h2>
+      <p class="sub"><span id="nowLead">read straight off the running bot</span> — <span id="updatedAt">waiting for a heartbeat…</span></p>
+    </header>
+
+    <div class="stats" id="statGrid" aria-live="polite"></div>
+
+    <div class="live-grid">
+      <article class="card card--wide">
+        <div class="card-head">
+          <h3>last words</h3>
+          <span class="hint">the latest exchanges</span>
+        </div>
+        <ol class="feed" id="feedList">
+          <li class="empty">no conversations yet</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>personalities in play</h3>
+          <span class="hint">.psn</span>
+        </div>
+        <ul class="list" id="personaList">
+          <li class="empty">normal self — no personality set</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="live-grid">
+      <article class="card">
+        <div class="card-head">
+          <h3>on the board</h3>
+          <span class="hint">stockfish</span>
+        </div>
+        <ul class="list" id="chessList">
+          <li class="empty">no game in progress</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>waiting reminders</h3>
+          <span class="hint">reminders.json</span>
+        </div>
+        <ul class="list" id="reminderList">
+          <li class="empty">nothing scheduled</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>who she answers</h3>
+          <span class="hint">tiers</span>
+        </div>
+        <ul class="people" id="peopleList">
+          <li class="empty">allowlist is empty</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── voices ───────────────────────────────────────────────── -->
+  <section class="section" id="voices">
+    <header class="section-head">
+      <h2><span class="num">02</span> voices</h2>
+      <p class="sub">a personality does not only change how she types — it changes how she <em>sounds</em>.</p>
+    </header>
+
+    <div class="cast">
+      <article class="voice" style="--tint: var(--rose)">
+        <div class="voice-top">
+          <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="voice-tag">tsundere</span>
+        </div>
+        <h3>Natsuki</h3>
+        <p>bright, quick, defensive. a little louder than she means to be.</p>
+        <code>Emma · +26Hz · +10%</code>
+      </article>
+
+      <article class="voice" style="--tint: var(--lilac)">
+        <div class="voice-top">
+          <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="voice-tag">yandere · kuudere</span>
+        </div>
+        <h3>Yuri</h3>
+        <p>low, slow, careful. every word sounds chosen a long time in advance.</p>
+        <code>Ava · −16Hz · −11%</code>
+      </article>
+
+      <article class="voice" style="--tint: var(--mint)">
+        <div class="voice-top">
+          <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="voice-tag">yandere_extreme · himedere</span>
+        </div>
+        <h3>Monika</h3>
+        <p>smooth, certain, always a step ahead of the conversation.</p>
+        <code>Ava · +10Hz · +2%</code>
+      </article>
+
+      <article class="voice" style="--tint: var(--sky)">
+        <div class="voice-top">
+          <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="voice-tag">deredere</span>
+        </div>
+        <h3>Sayori</h3>
+        <p>warm and a little bouncy — the one that sounds glad to hear from you.</p>
+        <code>Emma · +18Hz · +7%</code>
+      </article>
+    </div>
+
+    <p class="cast-note">
+      every voice is a neural one, so she still speaks whatever language you speak to her in.
+      <code>.gender male|female</code> sets her own voice when no character is active.
+    </p>
+  </section>
+
+  <!-- ── features ─────────────────────────────────────────────── -->
+  <section class="section" id="features">
+    <header class="section-head">
+      <h2><span class="num">03</span> what she can do</h2>
+      <p class="sub">all of it inside Discord — no prefix, no slash commands, just talk.</p>
+    </header>
+
+    <div class="features">
+      <article class="card feature">
+        <span class="icon">💬</span>
+        <h3>talk</h3>
+        <p>DMs, @mentions, replies. She reads the room — the last messages, who said what — and answers like a person in the chat.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🧠</span>
+        <h3>remember</h3>
+        <p>Per-channel history and a rolling digest, cross-channel notes about people, durable facts you tell her, and your way of writing.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🛠️</span>
+        <h3>act</h3>
+        <p>Send, edit, pin, react, purge, open threads, roles, nicknames, invites, kick or ban. Every action has a permission level.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🎭</span>
+        <h3>personalities</h3>
+        <p>Free-form: <code>.psn tsundere</code>, <code>.psn a tired pirate captain</code>, <code>.psn yandere to @someone</code> — with <code>_extreme</code> when you mean it.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🎙️</span>
+        <h3>voice</h3>
+        <p>Joins a voice channel, hears each speaker, transcribes offline, and answers out loud — or as a real Discord voice message.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">♟️</span>
+        <h3>chess</h3>
+        <p>One real board per channel, Stockfish underneath. Move in chat, paste a PGN, set her strength with <code>elo 2400</code>.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🖼️</span>
+        <h3>eyes</h3>
+        <p>Send a picture and a vision model describes it into the conversation, so she can talk about what she saw.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🔎</span>
+        <h3>look things up</h3>
+        <p>Keyless web search, Wikipedia, full pages, GIFs from Discord's own Tenor. She can read any server your account can see.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">⏰</span>
+        <h3>remind</h3>
+        <p>“remind me in 20 minutes to check the oven” — the reminder survives restarts and comes back in the right channel.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🧩</span>
+        <h3>think harder</h3>
+        <p>Complex requests switch to a small team: planner, executor, critic, composer — then one clean answer.</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🪪</span>
+        <h3>profiles</h3>
+        <p>Reads someone's bio, pronouns, banner and badges — and can change her own name, bio and status (within her rights).</p>
+      </article>
+      <article class="card feature">
+        <span class="icon">🔐</span>
+        <h3>permissions</h3>
+        <p>Daddy, Mommy, admin, guest. Everyone else is ignored completely — she never even profiles them.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── commands ─────────────────────────────────────────────── -->
+  <section class="section" id="commands">
+    <header class="section-head">
+      <h2><span class="num">04</span> words she obeys</h2>
+      <p class="sub">handled locally, without asking the model — they answer even when the API is down.</p>
+    </header>
+
+    <div class="card table-card">
+      <table class="commands">
+        <thead>
+          <tr><th>say</th><th>what happens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.psn &lt;anything&gt; [to @who]</code></td><td>set a personality, for everyone in the channel or for named people</td></tr>
+          <tr><td><code>.psn stats</code></td><td>every personality in the channel, and who it applies to</td></tr>
+          <tr><td><code>.psn reset</code></td><td>clear a personality — back to normal (Mommy / Daddy only)</td></tr>
+          <tr><td><code>.gender female|male</code></td><td>change her own voice and the way she talks about herself</td></tr>
+          <tr><td><code>join vc</code> / <code>leave vc</code></td><td>hop into your voice channel and listen, or step out</td></tr>
+          <tr><td><code>vc reply text|voice|both</code></td><td>answer in text, out loud, or both</td></tr>
+          <tr><td><code>vc say &lt;words&gt;</code></td><td>speak a test line in her current voice</td></tr>
+          <tr><td><code>vm &lt;text&gt;</code> / <code>vm reply on|auto|off</code></td><td>send a real Discord voice message / choose when she replies with one</td></tr>
+          <tr><td><code>pgn</code> / <code>show moves</code> / <code>elo 2400</code></td><td>the chess board, its moves, her strength</td></tr>
+          <tr><td><code>status</code> / <code>health</code> / <code>ping</code></td><td>a local health report, straight from memory</td></tr>
+          <tr><td><code>reset</code> / <code>forget</code></td><td>wipe that channel's memory and start over</td></tr>
+          <tr><td><code>allow &lt;user&gt;</code> / <code>promote</code> / <code>demote</code></td><td>who may talk to her, and how much they may ask of her</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── how it works ─────────────────────────────────────────── -->
+  <section class="section" id="how">
+    <header class="section-head">
+      <h2><span class="num">05</span> under the hood</h2>
+      <p class="sub">small, plain Python modules — one job each.</p>
+    </header>
+    <div class="stack">
+      <div class="stack-item"><b>main.py</b><span>the client, the gating, the prompt assembly, the tool loop</span></div>
+      <div class="stack-item"><b>memory · facts · people</b><span>what happened, what was told to her, how people write</span></div>
+      <div class="stack-item"><b>tts · voicechat · voicenote</b><span>neural voices, live listening, real voice messages</span></div>
+      <div class="stack-item"><b>personalities</b><span>the <code>.psn</code> store, presets and character voices</span></div>
+      <div class="stack-item"><b>games · chess_engine</b><span>one real board per channel, Stockfish as the opponent</span></div>
+      <div class="stack-item"><b>agents</b><span>planner → executor → critic → composer for the hard asks</span></div>
+      <div class="stack-item"><b>sitestatus</b><span>this page's heartbeat: <code>site/status.json</code>, rewritten every few seconds</span></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="footer-line">made for one person's Discord — <span id="footerName">ciino</span> · <span id="footerModel">—</span></p>
+  <p class="footer-fine">selfbot · runs on your own account · the site is a static page reading a JSON file the bot writes</p>
+</footer>
+
+<script src="app.js" defer></script>
+<script src="ambient.js" defer></script>
+</body>
+</html>
