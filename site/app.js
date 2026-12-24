@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const POLL_MS = 6000;
+  const POLL_MS = 10000; // the bot rewrites status.json every 10 s
   const STALE_MS = 45000; // older than this and we stop trusting "online"
 
   const $ = (id) => document.getElementById(id);
@@ -100,7 +100,12 @@
             ? `offline · last seen ${ago(age)}`
             : "offline",
     );
-    setText($("presencePill"), presence.label || "listening to my master");
+    setText(
+      $("presencePill"),
+      presence.status
+        ? `${presence.label || "listening to my master"} · ${presence.status}`
+        : presence.label || "listening to my master",
+    );
     setText($("voicePill"), `voice: ${prettyVoice(bot.voice)} · ${bot.pronouns || "she/her"}`);
     if (isPublic) setText($("nowLead"), "a snapshot from the last time she was running");
 

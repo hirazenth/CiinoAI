@@ -312,8 +312,10 @@ The target channel is the speaker's own VC, else the busiest connectable one.
   nickname (`ciino`) not the Discord login. `app.js` detects `"public": true` and switches to
   "public snapshot · taken …" wording, hides the last-words card, shows tier counts.
   `tmp/test_public_site.py` is the leak test — extend it whenever the payload grows a field.
-- `presence_info(cfg)` keeps `listening to my master` until a site URL exists; then the
-  activity becomes **streaming** (the only Discord type with a clickable link).
+- `presence_info(cfg)` keeps the activity `listening to my master` always; the site URL goes
+  into a **custom status** line `Information at <url>` (`presence_activities` returns
+  `[Activity(listening), CustomActivity(...)]`, sent via `change_presence(activities=...)`).
+  No site → no custom status. `status_type: streaming` is still honoured if set on purpose.
   URL source: `SITE_URL` in `token.txt`, else derived from the git `origin` remote
   (`sitestatus.pages_url()` → `https://<user>.github.io/<repo>`).
   `clean_url()` accepts a bare host, refuses localhost/LAN/non-http(s).
@@ -331,7 +333,15 @@ The target channel is the speaker's own VC, else the busiest connectable one.
   README, `.nojekyll`) for a standalone public repo.
   On Pages `status.json` is a snapshot of the last push; `app.js` judges "online" from the
   payload's own `updated_at`, so a stale snapshot never pretends to be live.
-- Tests: `tmp/test_site.py` (private payload, presence, URL, write) and
+- **10 s refresh:** `main._site_loop` calls `sitestatus.write()` (private `site/status.json`)
+  AND `sitestatus.write_public()` (sanitised `site-public/status.json`) on the same
+  `WRITE_EVERY = 10` tick, so the published folder is never older than 10 s — a local copy or
+  the next push carries current data. `write_public()` returns None when there is no
+  `site-public/` folder (bare install, unit tests). `app.js` polls every `POLL_MS = 10000`
+  in both `site/` and `site-public/` (sitebuild copies the file). GitHub Pages is static, so
+  the *hosted* page still only changes when `site-public/status.json` is committed+pushed;
+  making that automatic needs a token-based push (not implemented).
+- Tests: `tmp/test_site.py` (private payload, presence, URL, `write`, `write_public`) and
   `tmp/test_public_site.py` (sanitising, leak scan, pages URL, built folder).
 - Mobile perf: no `filter: blur()` on animated layers, no `mix-blend-mode`, no animated
   `box-shadow`/`left`/`top` (only transform/opacity); `@media (max-width: 820px)` drops the

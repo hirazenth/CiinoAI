@@ -145,7 +145,7 @@ Everyone else is ignored entirely (and never even profiled). Tiers live in `allo
 | `VC_DEBUG_DUMPS` | `12` | how many "whisper heard no words" clips to keep in `tmp/vc_dumps/` |
 | `SITE_URL` | — | public site URL (e.g. `https://name.github.io/repo`); shown as the clickable link on the Discord status |
 | `BOT_STATUS_TEXT` | `my master` | the words after "listening to / streaming" |
-| `BOT_STATUS_TYPE` | `listening` | `playing` / `watching` / `listening` / `streaming`; `streaming` is chosen automatically when `SITE_URL` is set |
+| `BOT_STATUS_TYPE` | `listening` | `playing` / `watching` / `listening` / `streaming`; the site link is set as a custom status line, not by switching to streaming |
 
 `BOT_STYLE` appends your own description of how it should talk.
 
@@ -160,7 +160,8 @@ Two folders, on purpose:
 - `site-public/` — the **public** page, built by `python3 sitebuild.py`. Same HTML/CSS/JS,
   but `status.json` goes through `sitestatus.public_snapshot()`: counts, the faces she
   wears and the status line only — **no names, no channels, no messages, no targets**
-  (`tmp/test_public_site.py` asserts this).
+  (`tmp/test_public_site.py` asserts this). The bot also refreshes this file every 10 s
+  (`sitestatus.write_public()`), so a local copy or the next push is never stale.
 
 Publishing (pick one):
 
@@ -177,15 +178,17 @@ Publishing (pick one):
 publishes **only** `site-public/`, so the private `site/status.json` never ships. `token.txt`
 is gitignored, but review `git status` before the first push.
 
-Then restart the bot: the presence becomes `streaming my master` with the link (Discord only
-renders a URL on a streaming activity; with no site at all it stays `listening to my master`).
+Then restart the bot: the activity stays `listening to my master`, and the site link goes into
+the **custom status** as `Information at <url>` (Discord shows both: the activity under the name
+and the status line above it). With no site at all there is no custom status, just the activity.
 
 Notes:
 - `SITE_URL` / the derived URL must be public: `localhost`, LAN IPs and non-http(s) values are refused.
 - On Pages the status is a **snapshot of the last push**, never a live feed. The page says
   "public snapshot · taken …" and trusts `status.json`'s own `updated_at`, so an old snapshot
   cannot pretend the bot is live.
-- Re-run `python3 sitebuild.py` (and push) to refresh the snapshot.
+- The page polls every 10 s (same as the bot's write); on `localhost` that is a real live
+  feed. Re-run `python3 sitebuild.py` (and push) to refresh the hosted snapshot.
 
 ---
 

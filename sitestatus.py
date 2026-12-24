@@ -16,7 +16,7 @@ import re
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import urlsplit, urlunsplit
 
 import personalities as psn
@@ -27,6 +27,10 @@ log = logging.getLogger("sitestatus")
 ROOT = Path(__file__).resolve().parent
 SITE_DIR = Path(os.getenv("SITE_DIR") or (ROOT / "site"))
 STATUS_FILE = Path(os.getenv("SITE_STATUS_FILE") or (SITE_DIR / "status.json"))
+# the sanitised copy that gets published (sitebuild.py writes it too; the bot
+# refreshes it on the same 10 s tick so the published folder is never stale)
+PUBLIC_DIR = Path(os.getenv("SITE_PUBLIC_DIR") or (ROOT / "site-public"))
+PUBLIC_STATUS_FILE = Path(os.getenv("SITE_PUBLIC_STATUS_FILE") or (PUBLIC_DIR / "status.json"))
 
 WRITE_EVERY = 10.0  # seconds between status.json refreshes
 MAX_EVENTS = 10
@@ -165,22 +169,30 @@ def site_url(cfg: Any = None) -> str:
 
 
 def presence_info(cfg: Any) -> Dict[str, str]:
-    """What the account's status should say.
+    """What the account shows: activity + custom status.
 
-    Keeps the classic "listening to my master". When a site URL is configured
-    the activity is upgraded to **streaming**, because that is the only type
-    Discord renders as a clickable link — "listening" has no visible URL.
+    The activity stays the classic "listening to my master". The site link is
+    NOT squeezed into it — it goes into a separate **custom status**
+    ("Information at <url>"), which every Discord client renders under the
+    name, and which stays clickable while the activity is a listening one.
+    A status_type of "streaming" is still honoured if it was set on purpose.
     """
     text = _text(getattr(cfg, "status_text", "") or "my master", 128) or "my master"
     kind = str(getattr(cfg, "status_type", "") or "listening").strip().lower()
     if kind not in _ACTIVITY_TYPES:
         kind = "listening"
     url = site_url(cfg)
-    if url and kind in ("listening", "streaming"):
-        kind = "streaming"
     if kind == "streaming" and not url:
         kind = "listening"  # Discord rejects a streaming activity without a url
-    return {"type": kind, "text": text, "url": url if kind == "streaming" else ""}
+    # streaming already shows the url itself, every other type gets it as the
+    # custom status line instead.
+    status = f"Information at {url}" if url and kind != "streaming" else ""
+    return {
+        "type": kind,
+        "text": text,
+        "url": url if kind == "streaming" else "",
+        "status": status,
+    }
 
 
 def presence_label(info: Dict[str, str]) -> str:
@@ -195,8 +207,16 @@ def presence_label(info: Dict[str, str]) -> str:
     return f"{verb} {info.get('text', '')}".strip()
 
 
+def presence_display(info: Dict[str, str]) -> str:
+    """One line for logs / the .status command: activity then custom status."""
+    line = presence_label(info)
+    if info.get("status"):
+        line += f" · {info['status']}"
+    return line
+
+
 def presence_activity(cfg: Any) -> Any:
-    """Build the discord.Activity for `change_presence`."""
+    """The activity alone (the 'listening to my master' line)."""
     import discord
 
     info = presence_info(cfg)
@@ -204,6 +224,22 @@ def presence_activity(cfg: Any) -> Any:
     if kind is discord.ActivityType.streaming:
         return discord.Activity(type=kind, name=info["text"], url=info["url"])
     return discord.Activity(type=kind, name=info["text"])
+
+
+def presence_activities(cfg: Any) -> List[Any]:
+    """Everything `change_presence` needs: the activity plus the custom status.
+
+    discord.py-self takes a list here and allows exactly one custom activity in
+    it, which is how a client shows "listening to my master" AND a status line
+    at the same time.
+    """
+    import discord
+
+    info = presence_info(cfg)
+    activities: List[Any] = [presence_activity(cfg)]
+    if info.get("status"):
+        activities.append(discord.CustomActivity(name=info["status"]))
+    return activities
 
 
 # ── sections ─────────────────────────────────────────────────────────────
@@ -486,22 +522,41 @@ def public_snapshot(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def write(bot: Any, *, online: bool = True) -> Path:
-    """Write site/status.json atomically (temp file + rename)."""
-    payload = build(bot, online=online)
-    blob = json.dumps(payload, ensure_ascii=False, indent=2)
-    STATUS_FILE.parent.mkdir(parents=True, exist_ok=True)
+def _atomic_write(path: Path, blob: str) -> Path:
+    """Temp file + rename, so a polling page never reads half a payload."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     handle, tmp_path = tempfile.mkstemp(
-        dir=str(STATUS_FILE.parent), prefix=".status-", suffix=".tmp"
+        dir=str(path.parent), prefix=".status-", suffix=".tmp"
     )
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(blob)
-        os.replace(tmp_path, STATUS_FILE)
+        os.replace(tmp_path, path)
     except Exception:
         try:
             os.unlink(tmp_path)
         except OSError:
             pass
         raise
-    return STATUS_FILE
+    return path
+
+
+def write(bot: Any, *, online: bool = True) -> Path:
+    """Write site/status.json atomically (temp file + rename)."""
+    payload = build(bot, online=online)
+    blob = json.dumps(payload, ensure_ascii=False, indent=2)
+    return _atomic_write(STATUS_FILE, blob)
+
+
+def write_public(bot: Any, *, online: bool = True) -> Optional[Path]:
+    """Refresh the published snapshot (site-public/status.json) — safe to publish.
+
+    Runs on the bot's same 10 s tick as `write()`, so "taken … ago" on the public
+    page tracks the bot instead of the last push. Returns None when there is no
+    public folder next to the bot (a bare install without the website).
+    """
+    if not PUBLIC_STATUS_FILE.parent.is_dir():
+        return None
+    snapshot = public_snapshot(build(bot, online=online))
+    blob = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
+    return _atomic_write(PUBLIC_STATUS_FILE, blob)

@@ -329,11 +329,12 @@ class ChatSelfBot(discord.Client):
         try:
             await self.change_presence(
                 status=discord.Status.online,
-                activity=sitestatus.presence_activity(self.cfg),
+                activities=sitestatus.presence_activities(self.cfg),
             )
-            info = sitestatus.presence_info(self.cfg)
-            log.info("Status: %s%s", sitestatus.presence_label(info),
-                     f" → {info['url']}" if info["url"] else "")
+            log.info(
+                "Status: %s",
+                sitestatus.presence_display(sitestatus.presence_info(self.cfg)),
+            )
         except Exception:
             log.debug("Could not update presence", exc_info=True)
 
@@ -407,7 +408,7 @@ class ChatSelfBot(discord.Client):
             log.debug("could not record site event", exc_info=True)
 
     async def _site_loop(self) -> None:
-        """Keep site/status.json fresh — the website polls it."""
+        """Every 10 s: refresh site/status.json and the published snapshot."""
         await self.wait_until_ready()
         while not self.is_closed():
             try:
@@ -416,6 +417,12 @@ class ChatSelfBot(discord.Client):
                 raise
             except Exception:
                 log.debug("site status write failed", exc_info=True)
+            try:
+                sitestatus.write_public(self)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.debug("public site snapshot write failed", exc_info=True)
             await asyncio.sleep(sitestatus.WRITE_EVERY)
 
     async def close(self) -> None:
@@ -1104,7 +1111,7 @@ class ChatSelfBot(discord.Client):
             f"**reminders** {self.reminders.count()} pending "
             f"({len(self.reminders.pending(channel_id=message.channel.id))} here)\n"
             f"**remembered notes** {self.facts.count()} for {self.facts.people()} people\n"
-            f"**status** {sitestatus.presence_label(sitestatus.presence_info(self.cfg))}\n"
+            f"**status** {sitestatus.presence_display(sitestatus.presence_info(self.cfg))}\n"
             f"**site** {sitestatus.site_url(self.cfg) or 'not set (SITE_URL in token.txt, or push to GitHub)'}\n"
             f"**site feed** `{sitestatus.STATUS_FILE}`"
         )

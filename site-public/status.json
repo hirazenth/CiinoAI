@@ -1,7 +1,7 @@
 {
   "public": true,
   "online": true,
-  "updated_at": 1798042412.927,
+  "updated_at": 1798081655.879,
   "started_at": 0,
   "uptime_seconds": 0,
   "bot": {
@@ -17,10 +17,11 @@
     "vision_model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
   },
   "presence": {
-    "type": "streaming",
+    "type": "listening",
     "text": "my master",
-    "url": "https://hirazenth.github.io/CiinoAI",
-    "label": "streaming my master"
+    "url": "",
+    "status": "Information at https://hirazenth.github.io/CiinoAI",
+    "label": "listening to my master"
   },
   "voice": {
     "connected": false,
@@ -32,9 +33,9 @@
     "person_notes": 3,
     "facts": 5,
     "profiles": 3,
-    "reminders": 1,
+    "reminders": 0,
     "people": 3,
-    "chess": 1
+    "chess": 2
   },
   "personalities": [
     {
@@ -44,19 +45,17 @@
       "personal": true
     },
     {
-      "name": "Chemistry teacher named Michael",
+      "name": "yandere",
       "extreme": false,
-      "character": "",
+      "character": "yuri",
       "personal": true
-    },
-    {
-      "name": "tsundere",
-      "extreme": false,
-      "character": "natsuki",
-      "personal": false
     }
   ],
   "chess": [
+    {
+      "moves": 90,
+      "elo": 2400
+    },
     {
       "moves": 4,
       "elo": 3000
@@ -68,7 +67,7 @@
     "master": 0,
     "mommy": 1,
     "admin": 1,
-    "guest": 4
+    "guest": 5
   },
   "events": []
 }
